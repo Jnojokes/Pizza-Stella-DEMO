@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#E63329">
+<title>PIZZA STELLA — SLICE SYSTEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Big+Shoulders+Display:wght@900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   PIZZA STELLA — SLICE SHOP / NEW WAVE PIZZA EDITION
+   Wheatpaste poster system. Red, cream, black. Nothing else.
+   ============================================================ */
+
+:root {
+  --red:   #E63329;
+  --cream: #FFFFFF;
+  --ink:   #1A1A1A;
+
+  --ease-out:  cubic-bezier(.22,1,.36,1);
+  --ease-snap: cubic-bezier(.18,.89,.32,1.15);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Space Mono', ui-monospace, monospace;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; }
+
+/* ===== Snap container ===== */
+.stage {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.stage::-webkit-scrollbar { display: none; }
+.stage { scrollbar-width: none; -ms-overflow-style: none; }
+
+/* ===== Scene base — every slide is a poster ===== */
+.scene {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  /* horizontal gutter is intentionally larger than vertical marginalia + rail
+     so body content never collides with vertical text strips on the edges */
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(3.25rem, 6.5vw, 5rem);
+  display: flex;
+}
+.scene-cream { background: var(--cream); color: var(--ink); }
+.scene-red   { background: var(--red);   color: var(--cream); }
+.scene-ink   { background: var(--ink);   color: var(--cream); }
+
+/* Paper grain (SVG noise as data URL) */
+.scene::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.1  0 0 0 0 0.1  0 0 0 .25 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  opacity: .35;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 1;
+}
+.scene-red::after, .scene-ink::after { mix-blend-mode: overlay; opacity: .25; }
+
+.scene > * { position: relative; z-index: 2; }
+
+/* Thick poster frame */
+.frame {
+  position: absolute;
+  inset: clamp(.85rem, 1.6vw, 1.25rem);
+  border: clamp(4px, .55vw, 7px) solid currentColor;
+  pointer-events: none;
+  z-index: 3;
+}
+.scene-cream .frame { border-color: var(--red); }
+.scene-red   .frame { border-color: var(--cream); }
+
+/* Vertical marginalia */
+.margin-text {
+  position: absolute;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(.72rem, .92vw, .82rem);
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  z-index: 4;
+  line-height: 1.5;
+}
+.margin-left  { left: clamp(1.1rem, 1.9vw, 1.6rem); top: 50%; transform: translateY(-50%) rotate(180deg); }
+.margin-right { right: clamp(1.1rem, 1.9vw, 1.6rem); top: 50%; transform: translateY(-50%); }
+
+/* Tiny corner caption */
+.tag {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(.74rem, 1vw, .85rem);
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+/* Display headline — one word, gigantic */
+.headline {
+  font-family: 'Anton', 'Archivo Black', 'Bebas Neue', Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(5.5rem, 22vw, 18rem);
+  line-height: .98;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.headline-md {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3.25rem, 11vw, 8rem);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.headline-sm {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.2rem, 7vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+/* Tiny body block — never mid-sized */
+.tiny {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(.82rem, 1.15vw, .95rem);
+  line-height: 1.7;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  font-weight: 700;
+  max-width: 42ch;
+}
+
+/* Inline red star bullet */
+.bullet { color: var(--red); font-weight: 700; }
+.scene-red .bullet { color: var(--cream); }
+
+/* Reveal */
+.r {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.is-active .r { opacity: 1; transform: translateY(0); }
+
+.r-x {
+  opacity: 0;
+  transform: translateX(-32px);
+  transition: opacity .8s var(--ease-out), transform .8s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.is-active .r-x { opacity: 1; transform: translateX(0); }
+
+.r-pop {
+  opacity: 0;
+  transform: scale(.92);
+  transition: opacity .7s var(--ease-snap), transform .7s var(--ease-snap);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.is-active .r-pop { opacity: 1; transform: scale(1); }
+
+/* ============================================================
+   CHECKERBOARD as background / framing
+   ============================================================ */
+.checker {
+  position: absolute;
+  background-image:
+    linear-gradient(45deg, var(--red) 25%, transparent 25%, transparent 75%, var(--red) 75%),
+    linear-gradient(45deg, var(--red) 25%, transparent 25%, transparent 75%, var(--red) 75%);
+  background-size: 56px 56px;
+  background-position: 0 0, 28px 28px;
+  z-index: 1;
+}
+.scene-red .checker {
+  background-image:
+    linear-gradient(45deg, var(--cream) 25%, transparent 25%, transparent 75%, var(--cream) 75%),
+    linear-gradient(45deg, var(--cream) 25%, transparent 25%, transparent 75%, var(--cream) 75%);
+}
+
+/* ============================================================
+   IMAGE WRAP — no filters, screenshots stay 100% clear
+   ============================================================ */
+.halftone-wrap {
+  position: relative;
+  display: block;
+  background: var(--cream);
+  width: 100%;
+  overflow: hidden;
+}
+.halftone-wrap img {
+  width: 100%;
+  display: block;
+  filter: none;
+}
+
+/* ============================================================
+   PROGRESS RAIL + COUNTER
+   ============================================================ */
+.progress-rail {
+  /* hidden — the fixed scene-counter already conveys progress and the rail
+     dots horizontally collided with the right vertical marginalia */
+  display: none;
+  position: fixed;
+  right: clamp(.6rem, 1.2vw, 1rem);
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: column;
+  gap: 6px;
+  z-index: 100;
+}
+.rail-dot {
+  width: 16px; height: 4px;
+  background: currentColor;
+  opacity: .25;
+  border: none;
+  cursor: pointer;
+  transition: all .35s var(--ease-out);
+  padding: 0;
+}
+.rail-dot.active { opacity: 1; width: 28px; }
+body[data-bg="cream"] .rail-dot { color: var(--red); }
+body[data-bg="red"]   .rail-dot { color: var(--cream); }
+body[data-bg="ink"]   .rail-dot { color: var(--cream); }
+
+.scene-counter {
+  position: fixed;
+  top: clamp(1rem, 2.2vw, 1.4rem);
+  left: clamp(1rem, 2.2vw, 1.4rem);
+  z-index: 100;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(.74rem, 1vw, .85rem);
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  line-height: 1.5;
+}
+body[data-bg="cream"] .scene-counter { color: var(--red); }
+body[data-bg="red"]   .scene-counter { color: var(--cream); }
+body[data-bg="ink"]   .scene-counter { color: var(--cream); }
+
+/* ============================================================
+   SCENE 1 — HERO
+   ============================================================ */
+.s1 .hero-stack {
+  align-self: center;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(.4rem, 1vw, .9rem);
+  margin-top: clamp(1rem, 4vh, 3rem);
+  margin-bottom: clamp(7rem, 14vh, 11rem);
+}
+.s1 .hero-stack .row {
+  display: flex; align-items: baseline;
+  gap: clamp(.5rem, 1.5vw, 1rem);
+}
+.s1 .hero-logo {
+  width: clamp(160px, 22vw, 320px);
+  height: auto;
+  margin-bottom: clamp(1rem, 2vw, 1.5rem);
+  display: block;
+}
+.s1 .star-wobble {
+  width: clamp(80px, 14vw, 180px);
+  height: auto;
+  margin-bottom: -2vw;
+}
+.s1 .star-wobble.tiny { width: clamp(28px, 4vw, 48px); margin: 0; }
+.s1 .top-row {
+  position: absolute;
+  top: clamp(2.2rem, 4.5vw, 3.5rem);
+  left: clamp(2.2rem, 4.5vw, 3.5rem);
+  right: clamp(2.2rem, 4.5vw, 3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 4;
+}
+.s1 .bottom-row {
+  position: absolute;
+  bottom: clamp(2.2rem, 4.5vw, 3.5rem);
+  left: clamp(2.2rem, 4.5vw, 3.5rem);
+  right: clamp(2.2rem, 4.5vw, 3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 4;
+}
+.s1 .scroll-cue {
+  display: inline-flex; align-items: center; gap: .6rem;
+}
+.s1 .scroll-cue svg { width: 14px; height: 30px; }
+
+.s1 .checker-strip {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 56px;
+  background-image:
+    linear-gradient(45deg, var(--red) 25%, transparent 25%, transparent 75%, var(--red) 75%),
+    linear-gradient(45deg, var(--red) 25%, transparent 25%, transparent 75%, var(--red) 75%);
+  background-size: 56px 56px;
+  background-position: 0 0, 28px 28px;
+  display: none;
+}
+
+.s1 .word-pizza, .s1 .word-stella { display: block; }
+.s1 .word-stella .dot { color: var(--red); }
+
+/* Mobile-only adjustments for the hero so the bottom-row never crashes
+   into the giant headline */
+@media (max-width: 720px) {
+  .s1 .headline { font-size: clamp(3.8rem, 16vw, 6.5rem); line-height: 1; }
+  .s1 .hero-logo { width: clamp(130px, 40vw, 200px); margin-bottom: 1rem; }
+  .s1 .hero-stack {
+    align-self: flex-start;
+    margin-top: clamp(2rem, 8vh, 4rem);
+    margin-bottom: 1.5rem;
+  }
+  .s1 .bottom-row {
+    position: static;
+    margin-top: auto;
+    padding-top: clamp(1.5rem, 4vw, 2rem);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+  }
+  .s1 .top-row { top: clamp(1.4rem, 4vw, 2rem); }
+  .s1 { display: flex; flex-direction: column; }
+}
+
+/* ============================================================
+   SCENE 2 — PRIMA / CAOS
+   ============================================================ */
+.s2 .grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-self: center;
+}
+@media (min-width: 820px) {
+  .s2 .grid { grid-template-columns: 1.2fr 1fr; align-items: center; }
+}
+.s2 .num-list {
+  display: flex; flex-direction: column;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+.s2 .num-item {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: start;
+  gap: 1rem;
+  padding-bottom: clamp(.75rem, 1.5vw, 1.1rem);
+  border-bottom: 2px solid var(--cream);
+}
+.s2 .num-item .n {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: .95;
+}
+.s2 .num-item .t {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  line-height: 1.15;
+  text-transform: uppercase;
+  padding-top: .35rem;
+}
+
+/* ============================================================
+   SCENE 3 — SISTEMA
+   ============================================================ */
+.s3 .ring {
+  position: absolute;
+  width: clamp(280px, 60vw, 720px);
+  height: clamp(280px, 60vw, 720px);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  opacity: .85;
+}
+.s3 .stack {
+  align-self: center;
+  text-align: center;
+  display: flex; flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  width: 100%;
+}
+.s3 .signature {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(.7rem, 1.1vw, .82rem);
+  letter-spacing: .25em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   SCENE 4 — TRE
+   ============================================================ */
+.s4 .layout {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.25rem, 2vw, 1.5rem);
+  align-self: center;
+}
+@media (min-width: 820px) {
+  .s4 .layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.4fr);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+}
+.s4 .cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(.75rem, 1.5vw, 1rem);
+}
+.s4 .card {
+  border: 4px solid var(--cream);
+  padding: clamp(1rem, 2.2vw, 1.4rem);
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+.s4 .card .big {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  line-height: 1.05;
+}
+.s4 .card .label {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(.72rem, 1vw, .82rem);
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  display: block;
+  line-height: 1.5;
+}
+.s4 .card .name {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+  line-height: 1.15;
+  text-transform: uppercase;
+  display: block;
+  margin-top: .5rem;
+}
+.s4 .card .desc {
+  font-family: 'Space Mono', monospace;
+  font-weight: 400;
+  font-size: clamp(.78rem, 1vw, .88rem);
+  line-height: 1.65;
+  margin-top: .7rem;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   SCREEN scenes — halftoned image as poster centerpiece
+   ============================================================ */
+.screen-scene .layout {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  align-self: center;
+  align-items: center;
+}
+@media (min-width: 880px) {
+  .screen-scene .layout {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+  .screen-scene.flip .layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr);
+  }
+  .screen-scene.flip .copy { order: 2; }
+  .screen-scene.flip .visual { order: 1; }
+}
+.screen-scene .copy {
+  display: flex; flex-direction: column;
+  gap: clamp(.75rem, 1.5vw, 1rem);
+}
+.screen-scene .copy .kicker {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(.74rem, 1vw, .85rem);
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+.screen-scene .visual {
+  position: relative;
+  padding: clamp(.6rem, 1.2vw, 1rem);
+  border: clamp(5px, .7vw, 9px) solid currentColor;
+  background: var(--cream);
+}
+.scene-red.screen-scene .visual { background: var(--red); border-color: var(--cream); }
+.scene-cream.screen-scene .visual { border-color: var(--red); }
+
+.screen-scene .corner-tag {
+  position: absolute;
+  top: -1px; left: -1px;
+  background: currentColor;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(.7rem, .9vw, .78rem);
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  padding: .45rem .75rem;
+  z-index: 3;
+  line-height: 1.4;
+}
+.scene-cream .screen-scene .corner-tag,
+.scene-cream.screen-scene .corner-tag { color: var(--cream); background: var(--red); }
+.scene-red.screen-scene .corner-tag { color: var(--red); background: var(--cream); }
+
+.screen-scene .stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(.5rem, 1vw, .75rem);
+  margin-top: .5rem;
+}
+.screen-scene .stat {
+  border: 2px solid currentColor;
+  padding: .5rem .85rem;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(.78rem, 1vw, .9rem);
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  display: inline-flex;
+  gap: .45rem;
+  align-items: baseline;
+  line-height: 1.4;
+}
+.screen-scene .stat .num {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  letter-spacing: 0;
+}
+
+/* ============================================================
+   SCENE 13 — MOBILE / TASCA
+   ============================================================ */
+.s13 .layout {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-self: center;
+}
+@media (min-width: 880px) {
+  .s13 .layout {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+}
+.s13 .phones {
+  position: relative;
+  width: 100%;
+  height: clamp(360px, 60vh, 540px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.s13 .phone {
+  position: absolute;
+  width: clamp(170px, 32vw, 230px);
+  aspect-ratio: 9 / 19;
+  background: var(--ink);
+  padding: 6px;
+  border: 3px solid var(--ink);
+}
+.s13 .phone .halftone-wrap {
+  height: 100%;
+  overflow: hidden;
+  background: var(--cream);
+}
+.s13 .phone .halftone-wrap img { height: 100%; object-fit: cover; }
+.s13 .p1 { transform: rotate(-9deg) translateX(-58%); z-index: 1; }
+.s13 .p2 { z-index: 3; }
+.s13 .p3 { transform: rotate(9deg) translateX(58%); z-index: 1; }
+@media (max-width: 720px) {
+  .s13 .phone { width: clamp(96px, 26vw, 140px); padding: 4px; border-width: 2px; }
+  .s13 .p1 { transform: rotate(-9deg) translateX(-78%); }
+  .s13 .p3 { transform: rotate(9deg) translateX(78%); }
+  .s13 .phones { height: clamp(280px, 45vh, 380px); }
+}
+
+/* ============================================================
+   SCENE 16 — CTA
+   ============================================================ */
+.s16 .stack {
+  align-self: center;
+  display: flex; flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  gap: clamp(.75rem, 1.5vw, 1.25rem);
+}
+.cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .85rem;
+  padding: clamp(1rem, 1.8vw, 1.3rem) clamp(1.6rem, 3.2vw, 2.4rem);
+  background: var(--cream);
+  color: var(--red);
+  border: 4px solid var(--cream);
+  text-decoration: none;
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.2rem, 2.1vw, 1.55rem);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  line-height: 1.2;
+  margin-top: clamp(1rem, 2vw, 1.5rem);
+  cursor: pointer;
+  box-shadow: 0 0 0 0 var(--ink);
+  transition: transform .2s var(--ease-snap), box-shadow .2s var(--ease-snap);
+}
+.cta-btn:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0 0 var(--ink);
+}
+.cta-btn:active {
+  transform: translate(0, 0);
+  box-shadow: 0 0 0 0 var(--ink);
+}
+.cta-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+.cta-btn svg { width: 26px; height: 26px; }
+
+.s16 .cta-logo {
+  width: clamp(110px, 16vw, 200px);
+  height: auto;
+  display: block;
+  margin-bottom: .5rem;
+  filter: brightness(0) invert(1);
+}
+
+.s16 .footer-tag {
+  position: absolute;
+  bottom: clamp(2rem, 3.5vw, 2.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(.6rem, 1vw, .72rem);
+  letter-spacing: .35em;
+  text-transform: uppercase;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .r, .r-x, .r-pop { transition: opacity .3s ease !important; transform: none !important; }
+}
+
+@supports (-webkit-touch-callout: none) {
+  .stage { height: -webkit-fill-available; }
+}
+</style>
+</head>
+<body data-bg="cream">
+
+<!-- ===== SVG defs: duotone filters + reusable hand-drawn marks ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Duotone: shadows -> red, highlights -> cream -->
+    <filter id="duotone-red" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="
+        .299 .587 .114 0 0
+        .299 .587 .114 0 0
+        .299 .587 .114 0 0
+        0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.9 0.96"/>
+        <feFuncG type="table" tableValues="0.2 0.94"/>
+        <feFuncB type="table" tableValues="0.16 0.88"/>
+      </feComponentTransfer>
+    </filter>
+    <!-- Duotone for use on red bg: shadows -> cream, highlights -> red -->
+    <filter id="duotone-cream" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="
+        .299 .587 .114 0 0
+        .299 .587 .114 0 0
+        .299 .587 .114 0 0
+        0 0 0 1 0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.96 0.9"/>
+        <feFuncG type="table" tableValues="0.94 0.2"/>
+        <feFuncB type="table" tableValues="0.88 0.16"/>
+      </feComponentTransfer>
+    </filter>
+
+    <!-- Hand-drawn star (Stella) — wobbly single stroke -->
+    <symbol id="star" viewBox="0 0 100 100">
+      <path d="M50 8 C53 28 60 38 78 42 C58 48 53 56 52 78 C46 60 38 50 22 48 C40 42 46 32 50 8 Z"
+            fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Hand-drawn slice -->
+    <symbol id="slice" viewBox="0 0 100 100">
+      <path d="M10 78 L50 12 L90 78 Q72 86 50 84 Q28 86 10 78 Z"
+            fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="40" cy="55" r="4" fill="currentColor"/>
+      <circle cx="58" cy="48" r="3" fill="currentColor"/>
+      <circle cx="62" cy="68" r="4" fill="currentColor"/>
+    </symbol>
+
+    <!-- Arrow squiggle -->
+    <symbol id="arrow" viewBox="0 0 120 32">
+      <path d="M4 16 Q20 6 40 16 T80 16 L104 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M92 6 L106 16 L92 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- Arrow down -->
+    <symbol id="arrow-down" viewBox="0 0 24 60">
+      <path d="M12 2 Q14 22 12 42" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <path d="M2 36 L12 50 L22 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- Hand-drawn underline -->
+    <symbol id="underline" viewBox="0 0 200 14">
+      <path d="M2 8 Q50 2 100 7 T198 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Burst / explosion -->
+    <symbol id="burst" viewBox="0 0 100 100">
+      <path d="M50 5 L56 30 L78 14 L66 38 L94 38 L72 50 L94 62 L66 62 L78 86 L56 70 L50 95 L44 70 L22 86 L34 62 L6 62 L28 50 L6 38 L34 38 L22 14 L44 30 Z"
+            fill="currentColor"/>
+    </symbol>
+
+    <!-- NFC waves -->
+    <symbol id="nfc" viewBox="0 0 100 100">
+      <path d="M30 30 Q50 50 30 70" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <path d="M45 22 Q72 50 45 78" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <path d="M60 14 Q92 50 60 86" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Clock -->
+    <symbol id="clock" viewBox="0 0 100 100">
+      <circle cx="50" cy="52" r="38" fill="none" stroke="currentColor" stroke-width="5"/>
+      <path d="M50 52 L50 28" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <path d="M50 52 L66 60" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <path d="M48 8 Q50 4 52 8" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- Bar chart -->
+    <symbol id="bars" viewBox="0 0 100 100">
+      <path d="M14 86 L14 60" stroke="currentColor" stroke-width="9" stroke-linecap="square"/>
+      <path d="M36 86 L36 36" stroke="currentColor" stroke-width="9" stroke-linecap="square"/>
+      <path d="M58 86 L58 50" stroke="currentColor" stroke-width="9" stroke-linecap="square"/>
+      <path d="M80 86 L80 22" stroke="currentColor" stroke-width="9" stroke-linecap="square"/>
+      <path d="M6 92 L94 92" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Side rail + counter -->
+<nav class="progress-rail" id="progressRail" aria-label="Navigation"></nav>
+<div class="scene-counter">
+  <span id="counterCurrent">01</span> / <span id="counterTotal">16</span>
+  <span id="counterLabel">INTRO</span>
+</div>
+
+<main class="stage" id="stage">
+
+  <!-- ============ SCENE 1 — HERO ============ -->
+  <section class="scene scene-cream s1" data-scene="1" data-label="INTRO" data-bg="cream">
+    <div class="frame"></div>
+    <div class="margin-text margin-left" style="color:var(--red)">SLICE SYSTEM // EST. 2026</div>
+    <div class="margin-text margin-right" style="color:var(--red)">DASHBOARD · STAFF · KIOSK</div>
+
+    <div class="top-row" style="justify-content:flex-end">
+      <svg class="star-wobble tiny" style="color:var(--red)"><use href="#star"/></svg>
+    </div>
+
+    <div class="hero-stack" style="color:var(--red)">
+      <img class="hero-logo r-x" style="--i:1" src="logo.png" alt="Pizza Stella"
+           onerror="this.style.display='none'">
+      <span class="headline word-pizza r-x" style="--i:2">PIZZA</span>
+      <span class="headline word-stella r-x" style="--i:3">STELLA<span class="dot">.</span></span>
+    </div>
+
+    <div class="bottom-row">
+      <div class="tiny r" style="--i:3; color:var(--ink)">
+        IL SISTEMA OPERATIVO<br>
+        DELLA TUA PIZZERIA.<br>
+        TURNI · PRESENZE · STAFF.
+      </div>
+      <div class="scroll-cue tag" style="color:var(--red)">
+        SCORRI GIÙ
+        <svg viewBox="0 0 24 60"><use href="#arrow-down"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 2 — PRIMA / CAOS ============ -->
+  <section class="scene scene-red s2" data-scene="2" data-label="PRIMA" data-bg="red">
+    <div class="frame"></div>
+    <div class="margin-text margin-left">CAPITOLO 01 // IL PROBLEMA</div>
+    <div class="margin-text margin-right">PRIMA · BEFORE · ANTES</div>
+
+    <div class="grid">
+      <div>
+        <div class="tag r" style="--i:1">CHAPTER ONE — THE MESS</div>
+        <h2 class="headline-md r-x" style="--i:2; margin-top:.5rem; font-size:clamp(4rem,11vw,8.5rem)">CAOS.</h2>
+        <div class="tiny r" style="--i:3; margin-top:1.25rem">
+          GESTIRE UNO STAFF IN PIZZERIA<br>
+          È UN LAVORO A PARTE.<br>
+          NESSUNO TE L'AVEVA DETTO.
+        </div>
+        <svg width="180" height="14" style="display:block;margin-top:1.25rem;color:var(--cream)" class="r" data-i="4"><use href="#underline"/></svg>
+      </div>
+
+      <div class="num-list">
+        <div class="num-item r-x" style="--i:3">
+          <span class="n">01</span>
+          <span class="t">Turni coordinati in chat.</span>
+        </div>
+        <div class="num-item r-x" style="--i:4">
+          <span class="n">02</span>
+          <span class="t">Presenze scritte su carta.</span>
+        </div>
+        <div class="num-item r-x" style="--i:5">
+          <span class="n">03</span>
+          <span class="t">Ore da ricostruire a fine mese.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 3 — LA PROPOSTA ============ -->
+  <section class="scene scene-cream s3" data-scene="3" data-label="PROPOSTA" data-bg="cream">
+    <div class="frame"></div>
+    <div class="margin-text margin-left" style="color:var(--red)">CAPITOLO 02 // LA PROPOSTA</div>
+    <div class="margin-text margin-right" style="color:var(--red)">UNO. UN SISTEMA. SOLO.</div>
+
+    <svg class="ring" viewBox="0 0 100 100" style="color:var(--red)">
+      <use href="#burst"/>
+    </svg>
+
+    <div class="stack" style="position:relative;z-index:5">
+      <div class="tag r" style="--i:1; color:var(--red)">— LA PROPOSTA —</div>
+      <h2 class="headline r-pop" style="--i:2; color:var(--cream); -webkit-text-stroke: 4px var(--red); paint-order: stroke fill;">SISTEMA.</h2>
+      <div class="tiny r" style="--i:3; color:var(--ink); text-align:center; max-width:54ch;">
+        ABBIAMO PROGETTATO UNA <span class="bullet">★</span> DASHBOARD <span class="bullet">★</span> SU MISURA<br>
+        PER PIZZA STELLA. UNO SISTEMA. TRE INTERFACCE. ZERO MERDA.
+      </div>
+      <svg width="220" height="14" style="margin-top:.5rem;color:var(--red)" class="r" data-i="4"><use href="#underline"/></svg>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 4 — TRE ============ -->
+  <section class="scene scene-red s4" data-scene="4" data-label="ARCHITETTURA" data-bg="red">
+    <div class="frame"></div>
+    <div class="margin-text margin-left">UN SISTEMA · TRE SUPERFICI</div>
+    <div class="margin-text margin-right">M / D / K</div>
+
+    <div class="layout">
+      <div>
+        <div class="tag r" style="--i:1">— ARCHITETTURA —</div>
+        <h2 class="headline r-x" style="--i:2">TRE.</h2>
+        <div class="tiny r" style="--i:3; margin-top:1rem;">
+          UNO STESSO BRAND.<br>
+          TRE INTERFACCE COLLEGATE.<br>
+          OGNUNO IL SUO STRUMENTO.
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card r-x" style="--i:2">
+          <span class="big">M</span>
+          <span>
+            <span class="label">DESKTOP</span>
+            <span class="name">Manager</span>
+            <span class="desc">Pianifica turni, controlla presenze, analizza i dati.</span>
+          </span>
+        </div>
+        <div class="card r-x" style="--i:3">
+          <span class="big">D</span>
+          <span>
+            <span class="label">MOBILE</span>
+            <span class="name">Dipendente</span>
+            <span class="desc">Vede il turno, conferma le disponibilità, controlla lo storico.</span>
+          </span>
+        </div>
+        <div class="card r-x" style="--i:4">
+          <span class="big">K</span>
+          <span>
+            <span class="label">TABLET</span>
+            <span class="name">Kiosk</span>
+            <span class="desc">Entrata e uscita con un tap NFC. All'ingresso, sempre acceso.</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 5 — DASHBOARD ============ -->
+  <section class="scene scene-cream screen-scene s5" data-scene="5" data-label="DASH" data-bg="cream">
+    <div class="frame"></div>
+    <div class="margin-text margin-left" style="color:var(--red)">MANAGER · DESKTOP</div>
+    <div class="margin-text margin-right" style="color:var(--red)">REAL-TIME / LIVE / NOW</div>
+
+    <div class="layout">
+      <div class="copy" style="color:var(--ink)">
+        <div class="kicker" style="color:var(--red)">M / SCHERMATA 01</div>
+        <h2 class="headline-md r-x" style="--i:1; color:var(--red)">DASH.</h2>
+        <div class="tiny r" style="--i:2">
+          IL CONTROLLO IN TEMPO REALE.<br>
+          TURNI · PRESENZE · COSTI.<br>
+          IN UN COLPO D'OCCHIO.
+        </div>
+        <div class="stat-row r" style="--i:3; color:var(--ink)">
+          <span class="stat">★ <span class="num">04</span> IN TURNO</span>
+          <span class="stat">★ <span class="num">32H</span> OGGI</span>
+          <span class="stat">★ <span class="num">€1596</span> COSTO</span>
+        </div>
+        <svg width="120" height="32" style="color:var(--red); margin-top:.5rem"><use href="#arrow"/></svg>
+      </div>
+
+      <div class="visual r-pop" style="--i:2">
+        <span class="corner-tag">FIG. 01</span>
+        <div class="halftone-wrap">
+          <img src="screenshots/dashboard.png" alt="Dashboard">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 6 — PLANNER ============ -->
+  <section class="scene scene-red screen-scene flip s6" data-scene="6" data-label="PLAN" data-bg="red">
+    <div class="frame"></div>
+    <div class="margin-text margin-left">DRAG · DROP · PUBBLICA</div>
+    <div class="margin-text margin-right">MANAGER · PLANNER</div>
+
+    <div class="layout">
+      <div class="visual r-pop" style="--i:2">
+        <span class="corner-tag">FIG. 02</span>
+        <div class="halftone-wrap">
+          <img src="screenshots/planner-turni.png" alt="Planner">
+        </div>
+      </div>
+
+      <div class="copy">
+        <div class="kicker">M / SCHERMATA 02</div>
+        <h2 class="headline-md r-x" style="--i:1">PLAN.</h2>
+        <div class="tiny r" style="--i:2">
+          PIANIFICAZIONE VISIVA.<br>
+          UNA GRIGLIA. NIENTE FORMULE.<br>
+          DRAG, DROP, PUBBLICA.
+        </div>
+        <svg width="120" height="32" style="color:var(--cream); margin-top:.5rem"><use href="#arrow"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 7 — STAFF ============ -->
+  <section class="scene scene-cream screen-scene s7" data-scene="7" data-label="STAFF" data-bg="cream">
+    <div class="frame"></div>
+    <div class="margin-text margin-left" style="color:var(--red)">UN PROFILO · UNA VOLTA</div>
+    <div class="margin-text margin-right" style="color:var(--red)">MANAGER · DIPENDENTI</div>
+
+    <div class="layout">
+      <div class="copy" style="color:var(--ink)">
+        <div class="kicker" style="color:var(--red)">M / SCHERMATA 03</div>
+        <h2 class="headline-md r-x" style="--i:1; color:var(--red)">STAFF.</h2>
+        <div class="tiny r" style="--i:2">
+          ANAGRAFICA CENTRALE.<br>
+          OGNI DIPENDENTE, UN PROFILO.<br>
+          UNA VOLTA SOLA.
+        </div>
+        <div class="stat-row r" style="--i:3; color:var(--ink)">
+          <span class="stat">★ NFC</span>
+          <span class="stat">★ STORICO</span>
+          <span class="stat">★ DISPONIBILITÀ</span>
+        </div>
+      </div>
+
+      <div class="visual r-pop" style="--i:2">
+        <span class="corner-tag">FIG. 03</span>
+        <div class="halftone-wrap">
+          <img src="screenshots/dipendenti.png" alt="Dipendenti">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 8 — ONBOARDING ============ -->
+  <section class="scene scene-red screen-scene flip s8" data-scene="8" data-label="NUOVO" data-bg="red">
+    <div class="frame"></div>
+    <div class="margin-text margin-left">FORM GUIDATO · NFC · GO</div>
+    <div class="margin-text margin-right">MANAGER · ONBOARDING</div>
+
+    <div class="layout">
+      <div class="visual r-pop" style="--i:2">
+        <span class="corner-tag">FIG. 04</span>
+        <div class="halftone-wrap">
+          <img src="screenshots/nuovo-dipendente.png" alt="Nuovo Dipendente">
+        </div>
+      </div>
+
+      <div class="copy">
+        <div class="kicker">M / SCHERMATA 04</div>
+        <h2 class="headline-md r-x" style="--i:1">NEW.</h2>
+        <div class="tiny r" style="--i:2">
+          ONBOARDING IN 60 SECONDI.<br>
+          FORM GUIDATO. NFC COLLEGATO.<br>
+          ACCESSO IMMEDIATO.
+        </div>
+        <div class="stat-row r" style="--i:3">
+          <span class="stat">★ <span class="num">60S</span> FATTO</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 9 — KIOSK IDLE ============ -->
+  <section class="scene scene-cream screen-scene s9" data-scene="9" data-label="IDLE" data-bg="cream">
+    <div class="frame"></div>
+    <div class="margin-text margin-left" style="color:var(--red)">SEMPRE PRONTO · 24/7</div>
+    <div class="margin-text margin-right" style="color:var(--red)">KIOSK · ATTESA</div>
+
+    <div class="layout">
+      <div class="copy" style="color:var(--ink)">
+        <div class="kicker" style="color:var(--red)">K / SCHERMATA 01</div>
+        <h2 class="headline-md r-x" style="--i:1; color:var(--red)">IDLE.</h2>
+        <div class="tiny r" style="--i:2">
+          ALL'INGRESSO, IN ATTESA.<br>
+          IL TABLET È SEMPRE PRONTO.<br>
+          NESSUNA INTERAZIONE INUTILE.
+        </div>
+        <svg width="80" height="80" style="color:var(--red); margin-top:.5rem" class="r" data-i="3"><use href="#clock"/></svg>
+      </div>
+
+      <div class="visual r-pop" style="--i:2">
+        <span class="corner-tag">FIG. 05</span>
+        <div class="halftone-wrap">
+          <img src="screenshots/idle-tablet.png" alt="Idle Tablet">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 10 — TAP NFC ============ -->
+  <section class="scene scene-red screen-scene flip s10" data-scene="10" data-label="TAP" data-bg="red">
+    <div class="frame"></div>
+    <div class="margin-text margin-left">RICONOSCIMENTO ISTANTANEO</div>
+    <div class="margin-text margin-right">KIOSK · NFC</div>
+
+    <div class="layout">
+      <div class="visual r-pop" style="--i:2">
+        <span class="corner-tag">FIG. 06</span>
+        <div class="halftone-wrap">
+          <img src="screenshots/tap-to-connect.png" alt="Tap NFC">
+        </div>
+      </div>
+
+      <div class="copy">
+        <div class="kicker">K / SCHERMATA 02</div>
+        <h2 class="headline-md r-x" style="--i:1">TAP.</h2>
+        <div class="tiny r" style="--i:2">
+          UN GESTO. UNO SOLO.<br>
+          BADGE NFC SUL TABLET.<br>
+          IDENTIFICAZIONE IMMEDIATA.
+        </div>
+        <svg width="80" height="80" style="color:var(--cream); margin-top:.5rem" class="r" data-i="3"><use href="#nfc"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 11 — CHECK-IN ============ -->
+  <section class="scene scene-cream screen-scene s11" data-scene="11" data-label="IN" data-bg="cream">
+    <div class="frame"></div>
+    <div class="margin-text margin-left" style="color:var(--red)">BUON LAVORO</div>
+    <div class="margin-text margin-right" style="color:var(--red)">KIOSK · CHECK-IN</div>
+
+    <div class="layout">
+      <div class="copy" style="color:var(--ink)">
+        <div class="kicker" style="color:var(--red)">K / SCHERMATA 03</div>
+        <h2 class="headline-md r-x" style="--i:1; color:var(--red)">IN.</h2>
+        <div class="tiny r" style="--i:2">
+          ENTRATA REGISTRATA.<br>
+          ORA DI INIZIO TIMBRATA.<br>
+          BUON LAVORO.
+        </div>
+        <div class="stat-row r" style="--i:3; color:var(--ink)">
+          <span class="stat">★ ON-TIME</span>
+          <span class="stat">★ SHIFT START</span>
+        </div>
+      </div>
+
+      <div class="visual r-pop" style="--i:2">
+        <span class="corner-tag">FIG. 07</span>
+        <div class="halftone-wrap">
+          <img src="screenshots/checkin-tablet.png" alt="Check-in">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 12 — CHECK-OUT ============ -->
+  <section class="scene scene-red screen-scene flip s12" data-scene="12" data-label="OUT" data-bg="red">
+    <div class="frame"></div>
+    <div class="margin-text margin-left">ORE CALCOLATE · A FINE TURNO</div>
+    <div class="margin-text margin-right">KIOSK · CHECK-OUT</div>
+
+    <div class="layout">
+      <div class="visual r-pop" style="--i:2">
+        <span class="corner-tag">FIG. 08</span>
+        <div class="halftone-wrap">
+          <img src="screenshots/checkout-tablet.png" alt="Check-out">
+        </div>
+      </div>
+
+      <div class="copy">
+        <div class="kicker">K / SCHERMATA 04</div>
+        <h2 class="headline-md r-x" style="--i:1">OUT.</h2>
+        <div class="tiny r" style="--i:2">
+          USCITA REGISTRATA.<br>
+          ORE CALCOLATE AUTOMATICAMENTE.<br>
+          A DOMANI.
+        </div>
+        <svg width="80" height="80" style="color:var(--cream); margin-top:.5rem" class="r" data-i="3"><use href="#clock"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 13 — TASCA / MOBILE APP ============ -->
+  <section class="scene scene-cream s13" data-scene="13" data-label="TASCA" data-bg="cream">
+    <div class="frame"></div>
+    <div class="margin-text margin-left" style="color:var(--red)">DIPENDENTE · IN TASCA</div>
+    <div class="margin-text margin-right" style="color:var(--red)">D / iOS · ANDROID</div>
+
+    <div class="layout">
+      <div class="copy" style="color:var(--ink); padding-top:0;">
+        <div class="tag" style="color:var(--red)">— APP DIPENDENTE —</div>
+        <h2 class="headline-md r-x" style="--i:1; color:var(--red)">TASCA.</h2>
+        <div class="tiny r" style="--i:2; margin-top:.75rem">
+          IL TURNO. LA DISPONIBILITÀ. LO STORICO.<br>
+          TUTTO IN MANO. SEMPRE.<br>
+          NIENTE EMAIL. NIENTE FOGLI.
+        </div>
+        <div class="stat-row r" style="--i:3; color:var(--ink)">
+          <span class="stat">★ HOME</span>
+          <span class="stat">★ DISPO</span>
+          <span class="stat">★ STORICO</span>
+        </div>
+      </div>
+
+      <div class="phones">
+        <div class="phone p1 r-pop" style="--i:2">
+          <div class="halftone-wrap">
+            <img src="screenshots/disponibilita-app.png" alt="Disponibilità">
+          </div>
+        </div>
+        <div class="phone p2 r-pop" style="--i:3">
+          <div class="halftone-wrap dense">
+            <img src="screenshots/home-mobile.png" alt="Home">
+          </div>
+        </div>
+        <div class="phone p3 r-pop" style="--i:4">
+          <div class="halftone-wrap">
+            <img src="screenshots/storico-app.png" alt="Storico">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 14 — REPORTS / DATI ============ -->
+  <section class="scene scene-red screen-scene flip s14" data-scene="14" data-label="DATI" data-bg="red">
+    <div class="frame"></div>
+    <div class="margin-text margin-left">CSV · XLS · STAMPA</div>
+    <div class="margin-text margin-right">MANAGER · REPORT</div>
+
+    <div class="layout">
+      <div class="visual r-pop" style="--i:2">
+        <span class="corner-tag">FIG. 09</span>
+        <div class="halftone-wrap">
+          <img src="screenshots/report.png" alt="Report">
+        </div>
+      </div>
+
+      <div class="copy">
+        <div class="kicker">M / SCHERMATA 05</div>
+        <h2 class="headline-md r-x" style="--i:1">DATI.</h2>
+        <div class="tiny r" style="--i:2">
+          I DATI, AL LAVORO.<br>
+          ORE · PRESENZE · COSTI.<br>
+          ESPORTABILI. PRONTI.
+        </div>
+        <svg width="80" height="80" style="color:var(--cream); margin-top:.5rem" class="r" data-i="3"><use href="#bars"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 15 — PRINCIPI ============ -->
+  <section class="scene scene-cream s15" data-scene="15" data-label="PRINCIPI" data-bg="cream">
+    <div class="frame"></div>
+    <div class="margin-text margin-left" style="color:var(--red)">PERCHÉ FUNZIONA</div>
+    <div class="margin-text margin-right" style="color:var(--red)">PRINCIPI · 01 / 02 / 03</div>
+
+    <div class="layout" style="display:grid; grid-template-columns:1fr; gap:2rem; align-self:center; width:100%;">
+      <div style="display:grid; grid-template-columns:1fr; gap:0;">
+        <div class="tag" style="color:var(--red)">— PRINCIPI DI DESIGN —</div>
+        <h2 class="headline-md r-x" style="--i:1; color:var(--red); margin-top:.5rem; font-size:clamp(4.5rem,16vw,12rem); line-height:.85;">PERCHÉ.</h2>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr; gap:1rem; max-width:920px;">
+        <div class="r-x" style="--i:2; display:grid; grid-template-columns:80px 1fr; gap:1rem; align-items:start; border-bottom:3px solid var(--red); padding-bottom:1rem;">
+          <span style="font-family:'Anton',sans-serif; font-size:clamp(2rem,4vw,3rem); color:var(--red); line-height:.85;">01</span>
+          <span style="font-family:'Anton',sans-serif; font-size:clamp(1.3rem,2.6vw,2rem); line-height:.95; text-transform:uppercase; color:var(--ink);">UN'UNICA FONTE DI VERITÀ PER TURNI, PRESENZE E STAFF.</span>
+        </div>
+        <div class="r-x" style="--i:3; display:grid; grid-template-columns:80px 1fr; gap:1rem; align-items:start; border-bottom:3px solid var(--red); padding-bottom:1rem;">
+          <span style="font-family:'Anton',sans-serif; font-size:clamp(2rem,4vw,3rem); color:var(--red); line-height:.85;">02</span>
+          <span style="font-family:'Anton',sans-serif; font-size:clamp(1.3rem,2.6vw,2rem); line-height:.95; text-transform:uppercase; color:var(--ink);">OGNI RUOLO HA LA SUA INTERFACCIA. NIENTE DI PIÙ.</span>
+        </div>
+        <div class="r-x" style="--i:4; display:grid; grid-template-columns:80px 1fr; gap:1rem; align-items:start; border-bottom:3px solid var(--red); padding-bottom:1rem;">
+          <span style="font-family:'Anton',sans-serif; font-size:clamp(2rem,4vw,3rem); color:var(--red); line-height:.85;">03</span>
+          <span style="font-family:'Anton',sans-serif; font-size:clamp(1.3rem,2.6vw,2rem); line-height:.95; text-transform:uppercase; color:var(--ink);">BRAND COERENTE DAL MANAGER AL KIOSK.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCENE 16 — CTA ============ -->
+  <section class="scene scene-red s16" data-scene="16" data-label="DEMO" data-bg="red">
+    <div class="frame"></div>
+    <div class="margin-text margin-left">PROVA IL SISTEMA · DAL VIVO</div>
+    <div class="margin-text margin-right">PIZZA STELLA · 2026</div>
+
+    <div class="stack">
+      <img class="cta-logo r-pop" style="--i:1" src="logo.png" alt="Pizza Stella"
+           onerror="this.style.display='none'">
+      <svg width="80" height="80" class="r-pop" style="--i:2; color:var(--cream); margin-bottom:.5rem;"><use href="#star"/></svg>
+      <div class="tag r" style="--i:3">— PROVA IL SISTEMA —</div>
+      <h2 class="headline r-pop" style="--i:4; color:var(--cream);">DEMO.</h2>
+      <div class="tiny r" style="--i:5; text-align:center;">
+        ESPLORA LA DEMO INTERATTIVA.<br>
+        CONSIGLIATA LA VISIONE DA DESKTOP.
+      </div>
+
+      <a class="cta-btn r-pop" style="--i:6"
+         href="https://8fe15773-61f5-4b50-b9bc-da2d08a8d2a1.claudeusercontent.com/v1/design/projects/8fe15773-61f5-4b50-b9bc-da2d08a8d2a1/serve/Pizza%20Stella%20MVP.html?t=2bae862589156a05d2944c3cfd263b60cf830ff0370e90cb51f90f0ce7f0656c.d711c15c-6a23-43d7-829f-201921691230.46179899-ceab-44a2-b158-9c928d887a46.1777132831"
+         target="_blank" rel="noopener noreferrer">
+        APRI LA DEMO LIVE
+        <svg viewBox="0 0 120 32"><use href="#arrow"/></svg>
+      </a>
+    </div>
+
+    <div class="footer-tag">PIZZA STELLA · DESIGN · 2026 · ★</div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var scenes = Array.from(document.querySelectorAll('.scene'));
+  var rail = document.getElementById('progressRail');
+  var counterCurrent = document.getElementById('counterCurrent');
+  var counterTotal = document.getElementById('counterTotal');
+  var counterLabel = document.getElementById('counterLabel');
+  var body = document.body;
+
+  counterTotal.textContent = String(scenes.length).padStart(2,'0');
+
+  scenes.forEach(function(scene, i){
+    var dot = document.createElement('button');
+    dot.className = 'rail-dot';
+    dot.setAttribute('aria-label','Scena '+(i+1));
+    dot.dataset.index = i;
+    dot.addEventListener('click', function(){ scene.scrollIntoView({behavior:'smooth'}); });
+    rail.appendChild(dot);
+  });
+  var dots = Array.from(rail.children);
+
+  var observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      var scene = entry.target;
+      var idx = scenes.indexOf(scene);
+      if (entry.intersectionRatio >= 0.5){
+        if (!scene.classList.contains('is-active')) scene.classList.add('is-active');
+        counterCurrent.textContent = String(idx+1).padStart(2,'0');
+        counterLabel.textContent = scene.dataset.label || '';
+        dots.forEach(function(d,i){ d.classList.toggle('active', i===idx); });
+        body.setAttribute('data-bg', scene.dataset.bg || 'cream');
+      }
+    });
+  }, { root: stage, threshold: [0, 0.5, 0.9] });
+
+  scenes.forEach(function(s){ observer.observe(s); });
+
+  setTimeout(function(){
+    if (scenes[0]) {
+      scenes[0].classList.add('is-active');
+      dots[0].classList.add('active');
+    }
+  }, 100);
+
+  document.addEventListener('keydown', function(e){
+    var activeIdx = scenes.findIndex(function(s){ return s.classList.contains('is-active'); });
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+      e.preventDefault();
+      var next = Math.min(scenes.length - 1, activeIdx + 1);
+      scenes[next].scrollIntoView({behavior:'smooth'});
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      var prev = Math.max(0, activeIdx - 1);
+      scenes[prev].scrollIntoView({behavior:'smooth'});
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
